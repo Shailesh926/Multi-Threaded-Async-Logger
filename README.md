@@ -10,7 +10,7 @@ Layer 2 → BoundingQueue<T>  — Thread-safe bounded queue (mutex + condition v
 Layer 3 → Logger            — Async file logger (producer-consumer pattern)
 ```
 
-The benchmark produced and durably flushed **1,000,000 log messages** across **4 concurrent threads** into a real file (`benchmark_mt.log`), confirming correctness and performance under heavy contention.
+The benchmark produced and durably flushed **1,000,000 log messages** across **4 concurrent threads** into a real file (`benchmark_mt.log`), confirming correctness and performance under heavy contention. The log file and compiled binary are excluded from this repo via `.gitignore` — they are generated locally when you build and run the benchmark.
 
 ---
 
@@ -22,8 +22,11 @@ concurrency/
 ├── boundingQueue.cpp   # Layer 2: Thread-safe bounded queue
 ├── Logger.cpp          # Layer 3: Async file logger
 ├── benchmark.cpp       # Multi-threaded benchmark harness
-└── benchmark_mt.log    # Output log from the last benchmark run (1M entries)
+├── .gitignore          # Excludes benchmark_mt.log and logger_app.exe
+└── README.md
 ```
+
+> **Not tracked by git:** `benchmark_mt.log` (output log) and `logger_app.exe` (compiled binary) are both listed in `.gitignore` and are generated locally when you build and run the benchmark.
 
 ---
 
@@ -239,7 +242,7 @@ Avg latency per log: 0.271 microseconds
 Flush Time:          4307 ms
 ```
 
-> **Note:** Actual numbers vary by CPU, OS scheduler, and disk speed. The `benchmark_mt.log` file in this repo contains **1,000,000 lines** from the last benchmark run — the log file accumulates across runs because it is opened in append mode (`std::ios::app`).
+> **Note:** Actual numbers vary by CPU, OS scheduler, and disk speed. `benchmark_mt.log` is **not included in this repo** (gitignored) — it is generated locally when you run the benchmark. The log file accumulates across runs because it is opened in append mode (`std::ios::app`). The numbers above were recorded on a Windows machine with GCC / MinGW.
 
 ---
 
@@ -305,7 +308,7 @@ clang++ -std=c++17 -O2 -pthread benchmark.cpp -o logger_app
 ./logger_app
 ```
 
-> **Output:** Log messages are written to `benchmark_mt.log` in the working directory. The file is opened in **append mode**, so each run adds to it.
+> **Output:** Log messages are written to `benchmark_mt.log` in the working directory. The file is opened in **append mode**, so each run appends to it. Both `benchmark_mt.log` and the compiled binary are gitignored and will not be committed to the repository.
 
 ---
 
